@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PFMS - Project Financial Monitoring System</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-sidebar: #1e293b;
+            --accent-blue: #3b82f6;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-bg: #1e293b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-light); display: block; min-height: 100vh; }
+        
+        .container { display: table; width: 100%; min-height: 100vh; table-layout: fixed; }
+        .sidebar { display: table-cell; width: 260px; background-color: var(--bg-sidebar); vertical-align: top; padding: 20px; border-right: 1px solid #334155; }
+        .main-content { display: table-cell; vertical-align: top; padding: 30px; }
+        
+        .logo-area { font-size: 18pt; font-weight: bold; color: var(--text-light); margin-bottom: 30px; border-bottom: 2px solid #334155; padding-bottom: 15px; }
+        .logo-area span { color: var(--accent-blue); }
+        
+        .nav-menu { list-style: none; }
+        .nav-item { padding: 12px 15px; border-radius: 8px; margin-bottom: 8px; cursor: pointer; color: var(--text-muted); font-size: 11pt; transition: 0.3s; }
+        .nav-item:hover, .nav-item.active { background-color: var(--accent-blue); color: var(--text-light); font-weight: bold; }
+        
+        .header-panel { display: table; width: 100%; margin-bottom: 25px; }
+        .header-title { display: table-cell; font-size: 20pt; font-weight: bold; }
+        .project-badge { display: table-cell; text-align: right; vertical-align: middle; }
+        .badge-info { background-color: #334155; padding: 8px 15px; border-radius: 20px; font-size: 10pt; color: #cbd5e1; display: inline-block; }
+        
+        .cards-grid { display: table; width: 100%; border-collapse: separate; border-spacing: 15px; margin-left: -15px; margin-right: -15px; }
+        .card-cell { display: table-cell; background-color: var(--card-bg); border-radius: 12px; padding: 20px; border: 1px solid #334155; width: 20%; }
+        .card-title { font-size: 9pt; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+        .card-value { font-size: 16pt; font-weight: bold; margin-bottom: 5px; }
+        .card-sub { font-size: 9pt; color: var(--text-muted); }
+        
+        .status-box { padding: 15px; border-radius: 8px; font-weight: bold; text-align: center; }
+        .status-safe { background-color: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid var(--success); }
+        .status-warn { background-color: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid var(--warning); }
+        
+        .row-layout { display: table; width: 100%; border-collapse: separate; border-spacing: 20px 0; margin-top: 20px; }
+        .col-7 { display: table-cell; width: 60%; vertical-align: top; background-color: var(--card-bg); border-radius: 12px; padding: 20px; border: 1px solid #334155; }
+        .col-5 { display: table-cell; width: 40%; vertical-align: top; background-color: var(--card-bg); border-radius: 12px; padding: 20px; border: 1px solid #334155; }
+        
+        section-title { font-size: 13pt; font-weight: bold; margin-bottom: 15px; display: block; border-left: 4px solid var(--accent-blue); padding-left: 10px; }
+        
+        table.data-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10pt; }
+        table.data-table th { background-color: #334155; text-align: left; padding: 12px; color: var(--text-light); font-weight: 600; }
+        table.data-table td { padding: 12px; border-bottom: 1px solid #334155; color: #cbd5e1; }
+        table.data-table tr:hover { background-color: rgba(255,255,255,0.02); }
+        
+        .badge-status { padding: 4px 8px; border-radius: 4px; font-size: 8pt; font-weight: bold; text-transform: uppercase; }
+        .bg-cair { background-color: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .bg-menunggu { background-color: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        
+        .progress-bar-container { background-color: #334155; height: 8px; border-radius: 4px; width: 100%; margin-top: 5px; overflow: hidden; }
+        .progress-bar-fill { background-color: var(--accent-blue); height: 100%; border-radius: 4px; }
+        
+        .user-profile { margin-top: 50px; border-top: 1px solid #334155; padding-top: 15px; }
+        .user-name { font-weight: bold; font-size: 11pt; color: var(--text-light); }
+        .user-role { font-size: 9pt; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="logo-area">PFMS<span>.</span></div>
+            <ul class="nav-menu">
+                <li class="nav-item active">Dashboard</li>
+                <li class="nav-item">Data Proyek</li>
+                <li class="nav-item">Data Termin</li>
+                <li class="nav-item">Pengeluaran</li>
+                <li class="nav-item">Anggaran vs Realisasi</li>
+                <li class="nav-item">Gaji Karyawan</li>
+                <li class="nav-item">Pendamping Desa</li>
+                <li class="nav-item">Laporan</li>
+            </ul>
+            
+            <div class="user-profile">
+                <div class="user-name">Aldi Jati Mulya</div>
+                <div class="user-role">Ketua Tim • Online</div>
+            </div>
+        </div>
+        
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <div class="header-panel">
+                <div class="header-title">DASHBOARD</div>
+                <div class="project-badge">
+                    <div class="badge-info">Proyek Delineasi Lahan PT XXX</div>
+                </div>
+            </div>
+            
+            <!-- SUMMARY CARDS -->
+            <div class="cards-grid">
+                <div class="card-cell">
+                    <div class="card-title">Nilai Kontrak</div>
+                    <div class="card-value">Rp 1.500.000.000</div>
+                    <div class="card-sub">100% Total Pagu</div>
+                </div>
+                <div class="card-cell">
+                    <div class="card-title">Dana Cair</div>
+                    <div class="card-value" style="color: var(--success);">Rp 300.000.000</div>
+                    <div class="card-sub">20% dari Kontrak</div>
+                </div>
+                <div class="card-cell">
+                    <div class="card-title">Total Pengeluaran</div>
+                    <div class="card-value" style="color: var(--danger);">Rp 225.000.000</div>
+                    <div class="card-sub">75% dari Dana Cair</div>
+                </div>
+                <div class="card-cell">
+                    <div class="card-title">Saldo Kas</div>
+                    <div class="card-value" style="color: var(--accent-blue);">Rp 75.000.000</div>
+                    <div class="card-sub">25% Sisa Kas Cair</div>
+                </div>
+                <div class="card-cell" style="vertical-align: middle; padding: 10px;">
+                    <div class="status-box status-warn">
+                        STATUS DANA: AMAN<br>
+                        <span style="font-size: 11pt; font-weight: normal;">± 18 Hari Kedepan</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TABLES & VISUALS ROW -->
+            <div class="row-layout">
+                <!-- LEFT COLUMN -->
+                <div class="col-7">
+                    <span class="section-title">Pengeluaran Terbaru</span>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Kategori</th>
+                                <th>Deskripsi</th>
+                                <th>Nominal</th>
+                                <th>PIC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>20 Mei 2025</td>
+                                <td>Operasional</td>
+                                <td>Makan Tim Lapangan</td>
+                                <td>Rp 1.250.000</td>
+                                <td>Andi</td>
+                            </tr>
+                            <tr>
+                                <td>19 Mei 2025</td>
+                                <td>Patok</td>
+                                <td>Pembelian Pipa PVC 3 inch</td>
+                                <td>Rp 8.500.000</td>
+                                <td>Aldi</td>
+                            </tr>
+                            <tr>
+                                <td>18 Mei 2025</td>
+                                <td>Gaji Karyawan</td>
+                                <td>Gaji Bulan Mei 2025</td>
+                                <td>Rp 22.000.000</td>
+                                <td>Rina</td>
+                            </tr>
+                            <tr>
+                                <td>17 Mei 2025</td>
+                                <td>Pendamping Desa</td>
+                                <td>Honor Desa A</td>
+                                <td>Rp 1.500.000</td>
+                                <td>Budi</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- RIGHT COLUMN -->
+                <div class="col-5">
+                    <span class="section-title">Status Progress Termin</span>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Termin</th>
+                                <th>Nilai</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Termin 1 (20%)</td>
+                                <td>300 Jt</td>
+                                <td><span class="badge-status bg-cair">CAIR</span></td>
+                            </tr>
+                            <tr>
+                                <td>Termin 2 (25%)</td>
+                                <td>375 Jt</td>
+                                <td><span class="badge-status bg-menunggu">MENUNGGU</span></td>
+                            </tr>
+                            <tr>
+                                <td>Termin 3 (25%)</td>
+                                <td>375 Jt</td>
+                                <td><span class="badge-status bg-menunggu">MENUNGGU</span></td>
+                            </tr>
+                            <tr>
+                                <td>Termin 4 (20%)</td>
+                                <td>300 Jt</td>
+                                <td><span class="badge-status bg-menunggu">MENUNGGU</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+</body>
+</html>
