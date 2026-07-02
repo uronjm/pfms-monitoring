@@ -218,5 +218,104 @@
         </div>
     </div>
 
+    <script>
+    // 1. GANTI INI dengan URL Aplikasi Web (/exec) yang Anda dapatkan dari Google Apps Script
+    const API_URL = "https://script.google.com/macros/s/AKfycbxW9_SC-ykoplpDXHPFgqORukDjbYfRw0lF9RsITH-g3IgUeZA91QFnKhtcWCSowHC8/exec"; 
+
+    async function fetchFinancialData() {
+        try {
+            const response = await fetch(API_URL);
+            const data = await response.json();
+            
+            // Panggil fungsi untuk memproses dan menampilkan data
+            renderDashboard(data);
+        } catch (error) {
+            console.error("Gagal mengambil data keuangan:", error);
+        }
+    }
+
+    function renderDashboard(data) {
+        // Pemetaan Kontrak & Termin
+        const metadata = data.project_metadata;
+        const expenses = data.expenses;
+        const termin = data.termin_status;
+
+        // Hitung Total Dana Cair dari Termin yang berstatus "CAIR"
+        let totalDanaCair = 0;
+        termin.forEach(t => {
+            if(t.status.toUpperCase() === "CAIR") {
+                totalDanaCair += parseFloat(t.nilai) || 0;
+            }
+        });
+
+        // Hitung Total Pengeluaran Aktual
+        let totalPengeluaran = 0;
+        expenses.forEach(e => {
+            totalPengeluaran += parseFloat(e.nominal) || 0;
+        });
+
+        // Hitung Saldo Kas Saat Ini
+        let saldoKas = totalDanaCair - totalPengeluaran;
+
+        // --- LOGIKA FORECAST & ESTIMASI DANA AMAN (Modul 5 & 10) ---
+        // Hitung rata-rata pengeluaran per hari (Burn Rate) berdasarkan data 7 hari terakhir
+        // Jika data kurang dari 7 hari, gunakan rata-rata total pengeluaran dibagi jumlah hari proyek berjalan
+        let rataRataHarian = 4000000; // Default fallback seperti di mockup (Rp 4.000.000/hari)
+        
+        if (expenses.length > 0) {
+            // Ambil sampel pengeluaran atau asumsikan burn rate operasional harian Anda
+            // Anda bisa mengustomisasi algoritma ini sesuai kebutuhan riil di lapangan
+            let totalSatuMinggu = expenses.slice(-7).reduce((sum, e) => sum + (parseFloat(e.nominal) || 0), 0);
+            rataRataHarian = totalSatuMinggu / Math.min(expenses.length, 7);
+            if(rataRataHarian <= 0) rataRataHarian = 4000000; 
+        }
+
+        // Kalkulasi sisa hari aman sebelum uang habis
+        let sisaHariAman = Math.floor(saldoKas / rataRataHarian);
+
+        // --- UPDATE TAMPILAN DOM HTML ---
+        // Anda bisa memetakan ID elemen di HTML untuk diisi angka hasil kalkulasi di atas
+        // Contoh format rupiah sederhana:
+        const formatRupiah = (num) => "Rp " + num.toLocaleString('id-ID');
+
+        // Mengubah teks di Card Dashboard Utama
+        document.querySelector('.cards-grid .card-cell:nth-child(2) .card-value').innerText = formatRupiah(totalDanaCair);
+        document.querySelector('.cards-grid .card-cell:nth-child(3) .card-value').innerText = formatRupiah(totalPengeluaran);
+        document.querySelector('.cards-grid .card-cell:nth-child(4) .card-value').innerText = formatRupiah(saldoKas);
+        
+        // Mengubah status kotak peringatan dana aman
+        const statusBox = document.querySelector('.status-box');
+        if (sisaHariAman <= 5) {
+            statusBox.className = "status-box status-warn"; // Ubah warna jadi warning/danger jika kritis
+            statusBox.innerHTML = `STATUS DANA: KRITIS<br><span style="font-size: 11pt; font-weight: normal;">± ${sisaHariAman} Hari Lagi (Segera Ajukan Termin!)</span>`;
+        } else {
+            statusBox.className = "status-box status-safe";
+            statusBox.innerHTML = `STATUS DANA: AMAN<br><span style="font-size: 11pt; font-weight: normal;">± ${sisaHariAman} Hari Kedepan</span>`;
+        }
+
+        // --- LOOPING TABEL PENGELUARAN TERBARU ---
+        const tbodyKeluar = document.querySelector('.col-7 table.data-table tbody');
+        tbodyKeluar.innerHTML = ""; // Bersihkan data default
+        
+        // Ambil 5 pengeluaran terbaru (diambil dari baris paling bawah Google Sheets)
+        const terbaru = expenses.slice(-5).reverse(); 
+        terbaru.forEach(e => {
+            let tgl = new Date(e.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            tbodyKeluar.innerHTML += `
+                <tr>
+                    <td>${tgl === "Invalid Date" ? e.tanggal : tgl}</td>
+                    <td>${e.kategori}</td>
+                    <td>${e.deskripsi}</td>
+                    <td>${formatRupiah(parseFloat(e.nominal))}</td>
+                    <td>${e.pic}</td>
+                </tr>
+            `;
+        });
+    }
+
+    // Jalankan fungsi saat halaman web dibuka
+    fetchFinancialData();
+</script>
 </body>
 </html>
+
